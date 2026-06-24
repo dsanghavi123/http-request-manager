@@ -1,0 +1,172 @@
+<div style="display: flex; gap: 1rem; flex-direction: column; margin-top: 1rem;">
+
+  <!-- Channel Creation Section -->
+  <div style="padding: 1rem; background: #e8f5e9; border-radius: 4px;">
+    <strong>Create Notification Channel</strong>
+    <div style="display: flex; flex-direction: column; margin-top: 0.5rem;">
+      <mat-form-field appearance="outline" style="width: 100%;">
+        <mat-label>Channel Name</mat-label>
+        <input
+          matInput
+          [formControl]="newChannelName"
+          placeholder="Enter notification channel name"
+          (keydown.enter)="onCreateChannel()"
+        >
+      </mat-form-field>
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+        <!-- <button mat-raised-button color="accent" (click)="onDefinePreviousChannels()">
+          Define Previous Channels
+        </button> -->
+        <button mat-raised-button color="primary" (click)="onCreateChannel()"
+                [disabled]="newChannelName.invalid">
+          Create Channel 1
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Channel Connection Section - Only shown when NOT connected -->
+  @if ((subscribedNotificationChannels$ | async); as subscribedChannels) {
+    @if (!isChannelConnected(subscribedChannels)) {
+      <div style="padding: 1rem; background: #e3f2fd; border-radius: 4px;">
+        <strong>Connect to Channel</strong>
+        <div style="display: flex; gap: 1rem; margin-top: 0.5rem; flex-wrap: wrap; align-items: flex-start;">
+          <!-- Channel Selection (from today's DB data) -->
+          <mat-form-field appearance="outline" style="flex: 1; min-width: 200px;">
+            <mat-label>Select Channel</mat-label>
+            <mat-select [formControl]="selectedConnectionChannel" placeholder="Select a notification channel">
+              @for (channel of (todaysNotificationChannels$ | async) || []; track channel) {
+                <mat-option [value]="channel">{{ channel }}</mat-option>
+              }
+              @empty {
+                <mat-option disabled>No channels with data for today</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <!-- Date Filter -->
+          <mat-form-field appearance="outline" style="flex: 1; min-width: 200px;" [formGroup]="dateFilter">
+            <mat-label>Start Date</mat-label>
+            <input matInput [matDatepicker]="startPicker" formControlName="startDate">
+            <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" style="flex: 1; min-width: 200px;" [formGroup]="dateFilter">
+            <mat-label>End Date</mat-label>
+            <input matInput [matDatepicker]="endPicker" formControlName="endDate">
+            <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem;">
+          <span style="flex:1"></span>
+          <button
+            mat-raised-button color="primary"
+            (click)="onConnectToChannel()"
+            [disabled]="!selectedConnectionChannel.value"
+          >
+            Connect
+          </button>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- Send Notification Section -->
+  @if ((subscribedNotificationChannels$ | async); as subscribedChannels) {
+    @if (subscribedChannels.length > 0) {
+      <div
+        style="padding: 1rem; background: #fff8e1; border-radius: 4px;"
+        [formGroup]="notificationForm"
+      >
+        <strong>Send Notification</strong>
+
+        <!-- Notification Content -->
+        <div style="display: flex; flex-direction: column; margin-top: 0.5rem;">
+          <mat-form-field style="width: 100%;" appearance="outline">
+            <mat-label>Notification Message</mat-label>
+            <textarea
+              matInput placeholder="Type your notification..."
+              formControlName="content"
+              rows="2"
+              (keydown.enter)="onSendNotification(); $event.preventDefault()"
+            ></textarea>
+          </mat-form-field>
+          <div style="display: flex; justify-content: flex-end; margin-top: -0.5rem;">
+            <button
+              mat-raised-button color="accent"
+              (click)="onSendNotification()"
+              [disabled]="notificationForm.invalid"
+            >
+              Send Notification
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- Notifications Table - Only shown when connected -->
+  @if ((subscribedNotificationChannels$ | async); as subscribedChannels) {
+    @if (isChannelConnected(subscribedChannels)) {
+      @if ((notificationMessages$ | async); as notifications) {
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong>Notifications ({{ notifications.length }})</strong>
+          </div>
+
+          @if (notifications.length > 0) {
+            <div style="margin-top: 0.5rem; height: 400px; overflow: auto; border: 1px solid #888; border-radius: 4px;">
+              <table mat-table [dataSource]="notifications" style="width: 100%;">
+
+                <!-- Date Column -->
+                <ng-container matColumnDef="date">
+                  <th mat-header-cell *matHeaderCellDef style="width: 180px;">Date</th>
+                  <td mat-cell *matCellDef="let notification">
+                    {{ formatTimestamp(notification.created) | date }}
+                  </td>
+                </ng-container>
+
+                <!-- User Column -->
+                <ng-container matColumnDef="user">
+                  <th mat-header-cell *matHeaderCellDef style="width: 150px;">User</th>
+                  <td mat-cell *matCellDef="let notification">
+                    <strong>{{ notification.user_name }}</strong>
+                  </td>
+                </ng-container>
+
+                <!-- Message Column -->
+                <ng-container matColumnDef="message">
+                  <th mat-header-cell *matHeaderCellDef>Message</th>
+                  <td mat-cell *matCellDef="let notification">
+                  <div class="pill" [style.background-color]="notification.content.sessionId.color || '#000000'">
+                    {{ notification.content?.message || notification.content }}
+                  </div>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+              </table>
+            </div>
+          } @else {
+            <div style="text-align: center; color: #666; padding: 2rem;">
+              <mat-icon style="font-size: 48px; height: 48px; width: 48px; opacity: 0.5;">notifications_none</mat-icon>
+              <p>No notifications yet. Waiting for notifications on this channel...</p>
+            </div>
+          }
+        </div>
+
+        <!-- Disconnect Button - Below the table -->
+        <div style="display: flex; justify-content: right; padding: 1rem;">
+          <button mat-raised-button color="warn" (click)="onDisconnectFromChannel()">
+            Disconnect from Channel
+          </button>
+        </div>
+      }
+    }
+  }
+
+</div>

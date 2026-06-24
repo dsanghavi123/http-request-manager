@@ -1,0 +1,30 @@
+/* Style for colored notification messages */
+.colored-message {
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  max-width: 100%;
+  word-wrap: break-word;
+}
+
+/* Ensure good contrast for colored text */
+.colored-message.black-text {
+  color: #000000 !important;
+}
+
+.colored-message.white-text {
+  color: #ffffff !important;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Table cell styling */
+td.mat-mdc-cell {
+  padding: 8px 12px;
+}
+
+.pill {
+  border-radius: 1rem;
+  padding: .5rem 1rem;
+  color: #ffffff;
+}

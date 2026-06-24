@@ -1,0 +1,279 @@
+<div style="margin: 2rem;">
+
+  <h2>
+    HTTP Basic Request Manager Setup
+  </h2>
+
+  <div style="margin-bottom: 1rem; margin-top: 2rem;">
+    @if ((isPending$ | async)) {
+      <mat-progress-bar mode="indeterminate"
+      ></mat-progress-bar>
+    }
+    @if (pollingState.checked && !(isPending$ | async)) {
+      <mat-progress-bar mode="determinate"
+        [value]="(this.countdown$ | async)"
+      ></mat-progress-bar>
+    }
+  </div>
+
+  <div style="margin-top: 2rem">
+    <div style="display: flex;">
+      <h2 style="flex:1">GET Request</h2>
+      <div>
+        <button mat-raised-button (click)="onGetRequest()" class="btn">Request</button>
+      </div>
+    </div>
+
+    @if ((GET_error$ | async); as get_error) {
+      <div style="margin-top: .5rem;">
+        <mat-error>{{ get_error }}</mat-error>
+      </div>
+    }
+
+    @if ((GET$ | async); as dataRecord) {
+      <div style="margin-top: 1rem;">
+        <!-- <div [innerHTML]="(GET$ | async) | jsonv"></div> -->
+        {{ dataRecord | json }}
+      </div>
+    }
+
+  </div>
+
+  <div style="margin-top: 2rem">
+    <mat-divider></mat-divider>
+  </div>
+
+  <div style="margin-top: 2rem">
+    <div style="display: flex;">
+      <h2 style="flex:1">POST Request</h2>
+      <div>
+        <button mat-raised-button (click)="onCreateRequest()" class="btn">Request</button>
+      </div>
+    </div>
+
+    @if ((POST_error$ | async); as post_error) {
+      <div style="margin-top: .5rem;">
+        <mat-error>{{ post_error }}</mat-error>
+      </div>
+    }
+
+    @if ((POST$ | async); as dataRecord) {
+      <div style="margin-top: 1rem;">
+        <!-- <div [innerHTML]="(POST$ | async) | jsonv"></div> -->
+        {{ dataRecord | json }}
+      </div>
+    }
+
+  </div>
+
+  <div style="margin-top: 2rem">
+    <mat-divider></mat-divider>
+  </div>
+
+  <div style="margin-top: 2rem">
+    <div style="display: flex;">
+      <h2 style="flex:1">PUT Request</h2>
+      <div>
+        <button mat-raised-button (click)="onUpdateRequest()" class="btn">Request</button>
+      </div>
+    </div>
+
+    @if ((PUT_error$ | async); as put_error) {
+      <div style="margin-top: .5rem;">
+        <mat-error>{{ put_error }}</mat-error>
+      </div>
+    }
+
+    <h3>Include Record ID in the RestPath</h3>
+
+    @if ((PUT$ | async); as dataRecord) {
+      <div style="margin-top: 1rem;">
+        <!-- <div [innerHTML]="(PUT$ | async) | jsonv"></div> -->
+        {{ dataRecord | json }}
+      </div>
+    }
+
+  </div>
+
+  <div style="margin-top: 2rem">
+    <mat-divider></mat-divider>
+  </div>
+
+  <div style="margin-top: 2rem">
+    <div style="display: flex;">
+      <h2 style="flex:1">DELETE Request</h2>
+      <div>
+        <button mat-raised-button (click)="onDeleteRequest()" class="btn">Request</button>
+      </div>
+    </div>
+
+    <h3>Include Record ID in the RestPath</h3>
+
+    @if ((DELETE_error$ | async); as delete_error) {
+      <div style="margin-top: .5rem;">
+        <mat-error>{{ delete_error }}</mat-error>
+      </div>
+    }
+
+    @if ((DELETE$ | async); as dataRecord) {
+      <div style="margin-top: 1rem;">
+        <!-- <div [innerHTML]="(DELETE$ | async) | jsonv"></div> -->
+        {{ dataRecord | json }}
+      </div>
+    }
+
+  </div>
+
+  <div style="margin-top: 2rem">
+    <mat-divider></mat-divider>
+  </div>
+
+  <div style="margin-top: 2rem">
+    <div style="display: flex;">
+      <h2 style="flex:1">Streaming GET Request</h2>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <div style="display: flex; gap: 1rem; align-items: center;">
+            {{ streamType }}
+            <button mat-icon-button [matMenuTriggerFor]="menu">
+              <mat-icon>data_usage</mat-icon>
+            </button>
+          </div>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item *ngFor="let item of streamTypes" (click)="onStreamType(item.id)">{{ item.value }}</button>
+          </mat-menu>
+        <button mat-raised-button (click)="onStreamRequest()" class="btn">Request</button>
+      </div>
+    </div>
+
+    <!-- <div *ngIf="(STREAM_error$ | async) as stream_error" style="margin-top: .5rem;">
+    <mat-error>{{ stream_error }}</mat-error>
+  </div> -->
+
+  <div style="margin-top: 1rem;">
+    @if ((STREAM$ | async); as data) {
+      <div class="container">
+        <table mat-table [dataSource]="data" class="mat-elevation-z8">
+
+          <!-- Dynamic columns -->
+          <ng-container *ngFor="let column of displayedColumns" [matColumnDef]="column">
+            <th mat-header-cell *matHeaderCellDef> {{ column | titlecase }} </th>
+            <td mat-cell *matCellDef="let element">
+              @if (isObject(element[column]); as objValue) {
+                <pre style="margin: 0; font-size: 0.8em; white-space: pre-wrap;">{{ objValue | json }}</pre>
+              } @else {
+                {{ element[column] }}
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <!-- Debug info -->
+        <div style="margin-top: 1rem; font-size: 0.8em; color: #666;">
+          Columns: {{ displayedColumns.join(', ') }} | Records: {{ data.length }}
+        </div>
+      </div>
+    }
+  </div>
+
+</div>
+
+<div style="margin-top: 2rem">
+  <mat-divider></mat-divider>
+</div>
+
+<div style="margin-top: 2rem">
+  <div style="display: flex;">
+    <h2 style="flex:1; padding-top: .5rem;">AI -@if (AIType === 1) {
+      <span>STREAMING</span>
+    } POST Request</h2>
+    <div style="display: flex; gap: 1rem;">
+      <button mat-raised-button [matMenuTriggerFor]="menu" style="min-width: 120px;">
+        <mat-icon>lan</mat-icon>
+        @if (AIType === 0) {
+          <span>Server</span>
+        } @else {
+          Local
+        }
+      </button>
+      <mat-menu #menu="matMenu">
+        <button mat-menu-item (click)="onSelectAIType(0)">Server</button>
+        <button mat-menu-item (click)="onSelectAIType(1)">Local</button>
+      </mat-menu>
+      <div>
+        <button mat-raised-button (click)="onStreamPostRequest()" class="btn">Ask Me</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex;">
+    <mat-form-field appearance="outline" style="flex:1">
+      <mat-label>Ask me a Question</mat-label>
+      <textarea matInput placeholder="Why is the sky blue?" [formControl]="questionControl"></textarea>
+    </mat-form-field>
+  </div>
+
+  @if ((STREAM_AI_error$ | async); as stream_error) {
+    <div style="margin-top: .5rem;">
+      <mat-error>{{ stream_error }}</mat-error>
+    </div>
+  }
+
+  @if (AIType === 1) {
+    <div style="color: red;">
+      You must have Ollama active and the 'phi3:latest' model to use this feature.
+    </div>
+  } @else {
+    <span style="color: gray;">
+      Define the RestPath to the API endpoint that will handle the AI request.
+      Use: 'ai/chat' for server
+    </span>
+  }
+
+  <div>
+    @if ((STREAM_AI$ | async); as data) {
+      <div style="margin-top: 1rem; font-size: 1.2rem; border-radius: 1rem; border: black 1px solid; padding: 2rem;">
+        <p style="margin-bottom: .5rem; white-space:pre-wrap; line-height: 1.6rem;">{{data}}</p>
+      </div>
+    }
+  </div>
+
+</div>
+
+<div style="margin-top: 1.5rem; margin-bottom: 1rem; line-height: 1.5rem;">
+  <mat-divider></mat-divider>
+</div>
+
+<div>
+  <div style="display: flex;">
+    <h2 style="flex:1; margin-bottom: 0; padding-top: .5rem; display: flex;">
+      <div>
+        Download File
+      </div>
+      <div style="flex:1; margin-left: 1rem;">
+        <mat-slide-toggle #disable>
+          @if (disable.checked) {
+            <span>
+              Enable
+            </span>
+          } @else {
+            Disable
+          }
+        </mat-slide-toggle>
+      </div>
+    </h2>
+    <div>
+      <app-file-downloader
+        [disabled]="disable.checked"
+        [delayError]="3"
+        [apiRequest]="downloadRequest"
+        (completed)="onDownloadCompleted()"
+        (failed)="onDownloadFailed($event)"
+      ></app-file-downloader>
+    </div>
+  </div>
+</div>
+
+</div>

@@ -1,0 +1,123 @@
+<mat-toolbar  style="display:flex">
+  <div>Http Request Manager Services</div>
+  <div style="flex:1"></div>
+  <button mat-stroked-button [matMenuTriggerFor]="menu">Services</button>
+  <mat-menu #menu="matMenu">
+    @for (type of requestTypes; track type; let i = $index) {
+      @if (type?.divider) {
+        <div
+          style="margin-top: .5rem; margin-bottom: .5rem;"
+          >
+          <mat-divider></mat-divider>
+        </div>
+      }
+      <button
+        mat-menu-item
+        (click)="onSelected(i)"
+        [disabled]="type.disabled"
+        >
+        {{ type.name }}
+      </button>
+    }
+
+  </mat-menu>
+</mat-toolbar>
+
+<span>
+  @switch (selectedService) {
+    @case ('basic_http_service') {
+      <p>
+        <app-request-manager-basic-demo></app-request-manager-basic-demo>
+      </p>
+    }
+    @case ('http_service') {
+      <p>
+        <ng-container *ngTemplateOutlet="HTTP_OPTIONS"></ng-container>
+        <app-request-manager-demo
+          [server]="server"
+          [adapter]="adapter"
+          [mapper]="mapper"
+        ></app-request-manager-demo>
+      </p>
+    }
+    <!-- <p *ngSwitchCase="'http_signals_service'">
+    <ng-container *ngTemplateOutlet="HTTP_OPTIONS"></ng-container>
+    <app-request-signals-manager-demo></app-request-signals-manager-demo>
+  </p> -->
+  @case ('http_state_service') {
+    <p>
+      <ng-container *ngTemplateOutlet="HTTP_OPTIONS"></ng-container>
+      <app-request-manager-state-demo
+        [server]="server"
+        [adapter]="adapter"
+        [mapper]="mapper"
+      ></app-request-manager-state-demo>
+    </p>
+  }
+  @case ('http_state_service_ws') {
+    <p>
+      <ng-container *ngTemplateOutlet="HTTP_OPTIONS"></ng-container>
+      <app-request-manager-ws-demo
+        [server]="server"
+        [wsServer]="wsServer"
+        [jwtToken]="jwtToken"
+        [user]="user"
+        [path]="path"
+      ></app-request-manager-ws-demo>
+    </p>
+  }
+  @case ('file_upload_demo') {
+    <p>
+      <lib-upload-demo></lib-upload-demo>
+    </p>
+  }
+  @case ('database_service') {
+    <p>
+      <app-database-data-demo></app-database-data-demo>
+    </p>
+  }
+  @case ('local_storage_service') {
+    <p>
+      <ng-container *ngTemplateOutlet="LOCAL_OPTIONS"></ng-container>
+      <app-local-storage-demo></app-local-storage-demo>
+    </p>
+  }
+  <!-- <p *ngSwitchCase="'local_storage_signals_service'">
+  <ng-container *ngTemplateOutlet="LOCAL_OPTIONS"></ng-container>
+  <app-local-storage-signals-demo></app-local-storage-signals-demo>
+</p> -->
+@case ('store_state_manager') {
+  <p>
+    <ng-container *ngTemplateOutlet="LOCAL_OPTIONS"></ng-container>
+    <app-store-state-manager-demo></app-store-state-manager-demo>
+  </p>
+}
+@default {
+  <p>
+    Other
+  </p>
+}
+}
+</span>
+
+<ng-template #HTTP_OPTIONS>
+  @if (injectionOptions?.httpRequestOptions) {
+    <div class="box">
+      <h3 style="font-weight: bold;">Injection Token Detected - HTTP Options</h3>
+      {{ injectionOptions?.httpRequestOptions | json }}
+    </div>
+  }
+</ng-template>
+
+<ng-template #LOCAL_OPTIONS>
+  @if (injectionOptions?.LocalStorageOptions) {
+    <ng-container class="box">
+      <div class="box">
+        <h3 style="font-weight: bold;">Injection Token Detected - LocalStorage Options</h3>
+        {{ injectionOptions?.LocalStorageOptions | json }}
+      </div>
+    </ng-container>
+  }
+</ng-template>
+
+

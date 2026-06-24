@@ -1,0 +1,160 @@
+.upload-demo-container {
+  padding: 1rem;
+  max-width: 60rem;
+  margin: 0 auto;
+
+  h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.75rem;
+  }
+
+  .demo-description {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 1.5rem;
+  }
+
+  .upload-controls {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    align-items: center;
+
+    .upload-button,
+    .clear-button {
+      min-width: 10rem;
+    }
+  }
+
+  .selected-files {
+    background-color: #fbfbfb;
+    border: 1px solid #ccc;
+    border-radius: 0.25rem;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+
+    h3 {
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    .file-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+
+      .file-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0;
+        border-bottom: 1px solid #e5e5e5;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        .file-icon {
+          color: #286fad;
+          display: flex;
+          align-items: center;
+        }
+
+        .file-name {
+          flex: 1;
+          font-size: 0.875rem;
+          color: #333;
+          font-weight: 500;
+        }
+
+        .file-size {
+          font-size: 0.875rem;
+          color: #666;
+        }
+
+        .file-status.valid {
+          color: #1c8150;
+          font-weight: 700;
+        }
+      }
+    }
+  }
+
+  .error-message {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background-color: rgba(212, 0, 3, 0.1);
+    border: 1px solid #d40003;
+    border-radius: 0.25rem;
+    color: #d40003;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+
+    .material-icons {
+      font-size: 2.5rem;
+    }
+  }
+
+  .progress-container {
+    margin-bottom: 1.5rem;
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.25rem;
+
+      span:first-child {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #333;
+      }
+
+      .progress-percentage {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: #286fad;
+      }
+    }
+
+    .current-file {
+      font-size: 0.875rem;
+      color: #666;
+      margin-top: 0.25rem;
+      font-style: italic;
+    }
+  }
+
+  .success-message {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background-color: rgba(28, 129, 80, 0.1);
+    border: 1px solid #1c8150;
+    border-radius: 0.25rem;
+    color: #1c8150;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+
+    .material-icons {
+      font-size: 2.5rem;
+    }
+  }
+
+  .upload-actions {
+    text-align: center;
+    margin-top: 1.5rem;
+
+    .start-upload-button {
+      min-width: 15rem;
+      padding: 0.5rem 1.5rem;
+    }
+  }
+}

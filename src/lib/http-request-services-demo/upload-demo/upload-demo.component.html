@@ -1,0 +1,89 @@
+<div class="upload-demo-container">
+  <h2>File Upload Demo</h2>
+  <p class="demo-description">Upload multiple JPG or PNG files with progress tracking</p>
+
+  <!-- Upload Button & File Input -->
+  <div class="upload-controls">
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="fileInput.click()"
+      [disabled]="uploadState.isUploading"
+      class="upload-button">
+      <span class="material-icons">upload_file</span>
+      Select Files
+    </button>
+    <input
+      #fileInput
+      type="file"
+      multiple
+      accept="image/jpeg,image/png"
+      (change)="onFileSelected($event)"
+      [disabled]="uploadState.isUploading"
+      hidden>
+
+    <button
+      mat-button
+      color="warn"
+      (click)="clearSelection()"
+      [disabled]="uploadState.selectedFiles.length === 0 || uploadState.isUploading"
+      class="clear-button">
+      Clear
+    </button>
+  </div>
+
+  <!-- Selected Files Display -->
+  <div class="selected-files" *ngIf="uploadState.selectedFiles.length > 0">
+    <h3>Selected Files ({{uploadState.selectedFiles.length}})</h3>
+    <ul class="file-list">
+      <li *ngFor="let file of uploadState.selectedFiles" class="file-item">
+        <span class="file-icon">
+          <span class="material-icons">insert_drive_file</span>
+        </span>
+        <span class="file-name">{{file.name}}</span>
+        <span class="file-size">{{getFileSizeString(file.size)}}</span>
+        <span class="file-status valid">✓</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Validation Errors -->
+  <div class="error-message" *ngIf="uploadState.errorMessage && !uploadState.isUploading">
+    <span class="material-icons">error</span>
+    <span>{{uploadState.errorMessage}}</span>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-container" *ngIf="uploadState.isUploading">
+    <div class="progress-header">
+      <span>Uploading...</span>
+      <span class="progress-percentage">{{uploadState.progress}}%</span>
+    </div>
+    <mat-progress-bar
+      mode="determinate"
+      [value]="uploadState.progress"
+      color="primary">
+    </mat-progress-bar>
+    <div class="current-file" *ngIf="uploadState.currentFile">
+      Current: {{uploadState.currentFile}}
+    </div>
+  </div>
+
+  <!-- Success Message -->
+  <div class="success-message" *ngIf="uploadState.successMessage">
+    <span class="material-icons">check_circle</span>
+    <span>{{uploadState.successMessage}}</span>
+  </div>
+
+  <!-- Upload Action Button -->
+  <div class="upload-actions" *ngIf="uploadState.selectedFiles.length > 0 && !uploadState.isUploading">
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="startUpload()"
+      [disabled]="uploadState.selectedFiles.length === 0 || uploadState.errorMessage !== null"
+      class="start-upload-button">
+      Upload {{uploadState.selectedFiles.length}} File{{uploadState.selectedFiles.length > 1 ? 's' : ''}}
+    </button>
+  </div>
+</div>

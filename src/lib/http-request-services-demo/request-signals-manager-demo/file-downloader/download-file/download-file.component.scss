@@ -1,0 +1,60 @@
+:not(spinner-container).spinner-container {
+  position: relative;
+
+  .spinner-background {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    font-size: 12px;
+    line-height: 32px;
+    text-align: center;
+    overflow: hidden;
+    border-radius: 50%;
+    border: solid 5px whitesmoke;
+  }
+
+}
+
+.center-txt {
+  align-content: center;
+  text-align: -webkit-center;
+}
+
+.width {
+  width: 48px;
+  height: 48px;
+}
+
+.icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+
+// .custom-icon {
+//   font-size: 32px;
+//   line-height: 1;
+//   position: relative;
+//   left: -4px;
+// }
+
+.container-obj {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.centered-obj-div {
+  text-align: center
+}
+
+// .warn-icon {
+//   position: relative;
+//   top: 6px;
+//   width: 48px;
+// }

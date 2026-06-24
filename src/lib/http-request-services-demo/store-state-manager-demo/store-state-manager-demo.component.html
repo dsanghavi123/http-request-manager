@@ -1,0 +1,23 @@
+<div style="margin: 2rem;">
+
+  <h2>
+    <span>Store State Manager</span>
+    <span style="margin-left: .5rem;">
+      <mat-icon color="accent">fiber_new</mat-icon>
+    </span>
+  </h2>
+
+  {{ dataState$ | async | json}}
+
+  <div style="display: flex; gap:.5rem; margin-top: 1rem; margin-bottom: 1rem;">
+    <button mat-stroked-button (click)="onUpdateEnum_1()">Update Start</button>
+    <button mat-stroked-button (click)="onUpdateEnum_2()">Update End</button>
+    <button mat-stroked-button (click)="onGetEnum_1()">Dump</button>
+  </div>
+
+  <div>
+    <h3 style="margin: 0;">Enum 1</h3>
+    {{ dataEnum$ | async | json}}
+  </div>
+
+</div>

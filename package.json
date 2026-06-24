@@ -1,0 +1,30 @@
+{
+  "name": "http-request-manager",
+  "version": "22.0.3",
+  "description": "Enterprise-grade Angular library for HTTP management, state management, real-time WebSocket communication, and local data persistence",
+  "peerDependencies": {
+    "@angular/cdk": "^22.0.1",
+    "@angular/common": "^22.0.1",
+    "@angular/compiler": "^22.0.1",
+    "@angular/core": "^22.0.1",
+    "@ngrx/component-store": "^21.1.1",
+    "@ngx-translate/core": "^17.0.0",
+    "@ngx-translate/http-loader": "^16.0.1",
+    "@types/crypto-js": "^4.2.2",
+    "crypto-js": "^4.2.0",
+    "dexie": "^4.4.2",
+    "node-sql-parser": "~5.4.0",
+    "rxjs": "~7.8.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "engines": {
+    "node": ">=20.19.0",
+    "npm": ">=10.0.0"
+  },
+  "sideEffects": false,
+  "lib": {
+    "entryFile": "src/public-api.ts"
+  }
+}

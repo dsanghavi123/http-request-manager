@@ -1,0 +1,10 @@
+<app-download-file
+  [disabled]="disabled"
+  [displayError]="3"
+  [event]="onDownloadStreaming.bind(this)"
+  [isPending]="(isPending$ | async) || false"
+  [progress]="(progress$ | async)"
+  [hasError]="(error$ | async)"
+  (error)="onError(labels.error)"
+  [active]="active"
+></app-download-file>

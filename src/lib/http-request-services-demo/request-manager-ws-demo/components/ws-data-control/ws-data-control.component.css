@@ -1,0 +1,31 @@
+/* Highlight the current user chip with the theme primary color */
+.user-chip--primary {
+  /* Prefer MDC/Material tokens; fall back to a safe primary */
+  background-color: var(--mdc-theme-primary, var(--md-sys-color-primary, #3f51b5)) !important;
+  /* Ensure foreground text renders white */
+  color: #fff !important;
+  /* Also set MDC chip variables where applicable */
+  --mdc-evolution-chip-container-color: var(--mdc-theme-primary, var(--md-sys-color-primary, #3f51b5));
+  --mdc-evolution-chip-label-text-color: #fff;
+}
+
+/* Force inner MDC chip parts to inherit white foreground */
+.user-chip--primary :is(
+  .mdc-evolution-chip__text-label,
+  .mdc-evolution-chip__action,
+  .mdc-evolution-chip__cell,
+  .mat-mdc-chip-action-label
+) {
+  color: #fff !important;
+}
+
+/* Strong fallback: ensure all descendants render white */
+.user-chip--primary,
+.user-chip--primary * {
+  color: #fff !important;
+}
+.box {
+  padding: .5rem;
+  border: 1px solid rgb(174, 174, 13);
+  background-color: rgb(236, 236, 175);
+}

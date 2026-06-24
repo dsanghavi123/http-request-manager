@@ -1,0 +1,53 @@
+@if (!isPending) {
+  @if (hasError) {
+    <div class="width center-txt" style="margin-bottom: 4px;">
+      <mat-icon color="warn" class="warn-icon">warning</mat-icon>
+    </div>
+  } @else {
+    @if (active) {
+      <div class="container-obj">
+        <div class="centered-obj-div">
+          <mat-progress-spinner
+            color="primary"
+            mode="indeterminate"
+            [diameter]="44"
+          ></mat-progress-spinner>
+        </div>
+      </div>
+    } @else {
+      <button data-tracking="export-btn" mat-icon-button (click)="onAction()" class="icon-button" [disabled]="disabled">
+        <mat-icon class="custom-icon">file_download</mat-icon>
+      </button>
+    }
+  }
+} @else {
+  @if ((progress > 0 && progress < 100)) {
+    <div
+      class="spinner-container"
+      >
+      <div class="spinner-background">
+        {{progress}}%
+      </div>
+      <mat-progress-spinner
+        color="primary"
+        [mode]="mode"
+        [value]="progress"
+        [diameter]="44"
+      ></mat-progress-spinner>
+    </div>
+  } @else {
+    <div class="container-obj">
+      <div class="centered-obj-div">
+        <mat-progress-spinner
+          color="primary"
+          mode="indeterminate"
+          [diameter]="44"
+        ></mat-progress-spinner>
+      </div>
+    </div>
+  }
+}
+
+
+
+

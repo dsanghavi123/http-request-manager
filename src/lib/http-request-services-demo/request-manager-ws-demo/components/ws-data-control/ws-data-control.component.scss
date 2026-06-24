@@ -1,0 +1,41 @@
+.user-chip--primary {
+  background-color: var(--mdc-theme-primary, var(--md-sys-color-primary, #3f51b5)) !important;
+  color: #fff !important;
+  --mdc-evolution-chip-container-color: var(--mdc-theme-primary, var(--md-sys-color-primary, #3f51b5));
+  --mdc-evolution-chip-label-text-color: #fff;
+}
+
+.user-chip--primary :is(
+  .mdc-evolution-chip__text-label,
+  .mdc-evolution-chip__action,
+  .mdc-evolution-chip__cell,
+  .mat-mdc-chip-action-label
+) {
+  color: #fff !important;
+}
+
+.user-chip--primary,
+.user-chip--primary * {
+  color: #fff !important;
+}
+
+:host ::ng-deep .user-chip--primary {
+  background-color: var(--mdc-theme-primary, var(--md-sys-color-primary, #3f51b5)) !important;
+  color: #fff !important;
+  --mdc-evolution-chip-container-color: var(--mdc-theme-primary, var(--md-sys-color-primary, #3f51b5));
+  --mdc-evolution-chip-label-text-color: #fff;
+
+  .mdc-evolution-chip__text-label,
+  .mdc-evolution-chip__action,
+  .mdc-evolution-chip__cell,
+  .mat-mdc-chip-action-label,
+  * {
+    color: #fff !important;
+  }
+}
+
+.box {
+  padding: .5rem;
+  border: 1px solid rgb(174, 174, 13);
+  background-color: rgb(236, 236, 175);
+}

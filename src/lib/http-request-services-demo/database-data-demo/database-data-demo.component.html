@@ -1,0 +1,122 @@
+<div style="padding: 2rem;">
+
+  <h2>
+    Database Manager Service Demo
+  </h2>
+
+  <div style="margin-bottom: 1rem; display: flex; gap: 1rem;">
+    <button mat-stroked-button
+      color="primary"
+      (click)="clearAllData()"
+    >
+      Clear Data
+    </button>
+    <button mat-stroked-button
+      color="primary"
+      (click)="updateData()"
+    >
+      Update Data
+    </button>
+    <div style="flex:1"></div>
+    <button
+        mat-stroked-button
+        color="warn"
+        [disabled]="!dataToDisplay.length"
+        (click)="removeData()"
+    >
+      Remove Data
+    </button>
+    <button mat-stroked-button
+      color="primary"
+      (click)="addData()"
+    >
+      Add Data
+    </button>
+  </div>
+
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource">
+
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let element">{{element.id}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="last_name">
+        <th mat-header-cell *matHeaderCellDef>Last Name</th>
+        <td mat-cell *matCellDef="let element">{{element.last_name}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="age">
+        <th mat-header-cell *matHeaderCellDef>Age</th>
+        <td mat-cell *matCellDef="let element">{{element.age}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef>Amount</th>
+        <td mat-cell *matCellDef="let element">{{element.amount | currency}}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </div>
+
+  <!-- ── SQL Query Section ─────────────────────────────────────────────── -->
+  <mat-divider style="margin: 2rem 0;"></mat-divider>
+
+  <h3 style="margin-bottom: 1rem;">SQL Query with DexieJS</h3>
+
+  <div style="display: flex; gap: 1rem; align-items: flex-start;">
+    <mat-form-field style="flex: 1;" appearance="outline">
+      <mat-label>SQL Query</mat-label>
+      <textarea
+        matInput
+        [(ngModel)]="sqlQuery"
+        rows="3"
+        placeholder="e.g. SELECT * FROM sample_table WHERE age > 20"
+        (keydown.control.enter)="runSqlQuery()"
+      ></textarea>
+    </mat-form-field>
+  </div>
+
+  <div style="display: flex;">
+    <div style="flex:1"></div>
+    <button
+      mat-flat-button
+      color="primary"
+      style="margin-top: 4px;"
+      [disabled]="sqlLoading || !sqlQuery.trim()"
+      (click)="runSqlQuery()"
+    >
+      {{ sqlLoading ? 'Running…' : 'Execute' }}
+    </button>
+  </div>
+
+  <div style="margin-top: 1rem;">
+    <mat-divider></mat-divider>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="sqlError" style="color: #d32f2f; margin: 0.5rem 0 1rem; font-size: 0.875rem;">
+    <mat-icon style="vertical-align: middle; font-size: 16px; height: 16px; width: 16px;">error</mat-icon>
+    {{ sqlError }}
+  </div>
+
+  <!-- Results table (dynamic columns) -->
+  <div *ngIf="!sqlLoading && sqlResults.length > 0" class="table-container" style="margin-top: 1rem;">
+    <div>
+      {{ sqlResults | json }}
+    </div>
+    <p style="font-size: 0.8rem; color: #666; margin-top: 0.5rem;">
+      {{ sqlResults.length }} row{{ sqlResults.length === 1 ? '' : 's' }} returned
+    </p>
+  </div>
+
+  <!-- Empty state -->
+  <p *ngIf="!sqlLoading && !sqlError && sqlResults.length === 0 && sqlQuery.trim()"
+     style="color: #888; font-size: 0.875rem; margin-top: 0.5rem;">
+    No results to display. Execute a query above.
+  </p>
+
+</div>

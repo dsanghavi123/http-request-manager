@@ -1,0 +1,111 @@
+<div style="margin: 2rem;">
+
+  <h2 style="display: flex;">
+    <span style="flex:1">HTTP Request State Manager - Websockets</span>
+    @if ((connectionStatus$ | async); as connected) {
+      <span>
+        WS -
+        <span style="color: green;">Connected</span>
+      </span>
+    } @else if (connectionError$ | async) {
+      <span style="color: red;">{{ connectionError$ | async }}</span>
+    } @else if (isConnecting$ | async) {
+      <span style="color: orange;">Connecting... {{ retryCount$ | async }} / {{ maxRetries$ | async }}</span>
+    } @else {
+      <span style="color: red;">Disconnected</span>
+    }
+  </h2>
+
+  <div>
+
+    @if ((user$ | async); as userInfo) {
+      <div>
+        <mat-toolbar>
+          <div style="display: flex; flex:1">
+            <div style="flex:1">{{ userInfo.name }}</div>
+            <div>({{ userInfo.ldap }})</div>
+          </div>
+        </mat-toolbar>
+      </div>
+    }
+
+    @if ((isConnecting$ | async) && !(connectionStatus$ | async) && !(connectionError$ | async)) {
+      <div style="display: flex; align-items: center; gap: 1rem; padding: 0.5rem; background: #e3f2fd; border-radius: 4px; margin-bottom: 0.5rem;">
+        <span>Connecting to WebSocket...</span>
+        <mat-progress-bar mode="indeterminate" style="flex: 1;"></mat-progress-bar>
+      </div>
+    }
+
+    @if (connectionError$ | async; as errorMsg) {
+      <div style="padding: 0.75rem 1rem; background: #fdecea; color: #b00020; border-left: 4px solid #b00020; border-radius: 2px; margin-bottom: 0.5rem;">
+        {{ errorMsg }}
+      </div>
+    }
+
+    @if (!(connectionStatus$ | async) && !(isConnecting$ | async)) {
+      <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0; margin-bottom: 0.5rem;">
+        <mat-form-field appearance="outline" style="flex: 1; margin-bottom: -1.25em;">
+          <mat-label>WebSocket URL</mat-label>
+          <input matInput [formControl]="wsServerControl" placeholder="ws://localhost:3000" autocomplete="off">
+        </mat-form-field>
+        <button mat-flat-button class="button-medium" (click)="onConnect()">Connect</button>
+      </div>
+    }
+
+    @if ((connectionStatus$ | async)) {
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 0.5rem;">
+        <button mat-stroked-button class="button-medium" (click)="onDisconnect()">Disconnect</button>
+      </div>
+    }
+
+    <mat-tab-group animationDuration="0ms" [selectedIndex]="1">
+
+      <mat-tab label="WS - Data Control" [disabled]="!(connectionStatus$ | async)">
+        <!-- DATA CONTROL -->
+        <app-ws-data-control
+          [server]="server"
+          [wsServer]="wsServer"
+          [jwtToken]="jwtToken"
+          [user]="user"
+          [path]="path"
+        ></app-ws-data-control>
+
+      </mat-tab>
+
+      <mat-tab label="WS - Messaging" [disabled]="!(connectionStatus$ | async)">
+        <!-- MESSAGING -->
+        <app-ws-messaging
+          [server]="server"
+          [wsServer]="wsServer"
+          [jwtToken]="jwtToken"
+          [user]="user"
+          [path]="path"
+        ></app-ws-messaging>
+
+    </mat-tab>
+
+    <mat-tab label="WS - Notifications" [disabled]="!(connectionStatus$ | async)">
+      <!-- WS - Notifications -->
+      <app-ws-notifications
+        [server]="server"
+        [wsServer]="wsServer"
+        [jwtToken]="jwtToken"
+        [user]="user"
+      ></app-ws-notifications>
+    </mat-tab>
+
+    <mat-tab label="WS - Chats" [disabled]="true">
+      <!-- WS - Chats -->
+      <app-ws-chats></app-ws-chats>
+    </mat-tab>
+
+    <mat-tab label="WS - AI Messaging" [disabled]="true">
+      <!-- WS - AI Messaging -->
+      <app-ws-ai-messaging></app-ws-ai-messaging>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>
+
+</div>
+

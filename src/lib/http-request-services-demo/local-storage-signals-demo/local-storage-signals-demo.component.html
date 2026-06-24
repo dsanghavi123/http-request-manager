@@ -1,0 +1,200 @@
+<div style="margin: 2rem;">
+
+  <div style="display: flex; gap: 1rem">
+    <h2 style="padding-top: .5rem; display: flex;">
+      <div style="padding-top: .5rem;">
+        <span>Local Storage Manager</span>
+        <span style="margin-left: .5rem;">
+          <mat-icon color="accent">fiber_new</mat-icon>
+        </span>
+      </div>
+      <div>
+        <button mat-icon-button [matMenuTriggerFor]="menu">
+          <mat-icon>info</mat-icon>
+        </button>
+      </div>
+    </h2>
+    <span style="flex:1"></span>
+    <div style="padding-top: .25rem;">
+      <mat-button-toggle-group name="storage" [formControl]="typeControl" (change)="onCancel()">
+        <mat-button-toggle value="0">Local Storage</mat-button-toggle>
+        <mat-button-toggle value="1">Session Storage</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+    <div style="margin-top: .25rem;">
+      <button mat-icon-button (click)="onCreate()">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="storeProps?.storageName || storeProps?.storageSettingsName">
+    <div style="display: flex; gap: .5rem; flex-direction: column; border: gray solid thin; background-color: whitesmoke; padding: 1rem;"
+    >
+      <div style="display: flex;">
+        <div *ngIf="storeProps?.storageSettingsName" style="flex:1">
+          Database: <b>{{ storeProps?.storageSettingsName }}</b>
+        </div>
+        <div *ngIf="storeProps?.storageName" style="flex:1">
+          Data: <b>{{ storeProps?.storageName }}</b>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <div style="margin-top: 2rem;" [formGroup]="newStoreForm" *ngIf="create; else LIST">
+
+    <h2>Create Store</h2>
+
+    <div style="display: flex; gap: 1rem;">
+      <div style="flex:1">
+        <mat-form-field appearance="outline">
+          <mat-label>Store Name</mat-label>
+          <input matInput placeholder="sample" formControlName="name">
+        </mat-form-field>
+      </div>
+      <div>
+        <mat-form-field appearance="outline">
+          <mat-label>Expires In...</mat-label>
+          <mat-select formControlName="expiresIn">
+            <mat-option value="0">None</mat-option>
+            <mat-option value="30s">30 Seconds</mat-option>
+            <mat-option value="1mn">1 Minute</mat-option>
+            <mat-option value="1hr">1 Hour</mat-option>
+            <mat-option value="1d">1 Day</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div style="margin-top: 1rem;">
+        <mat-slide-toggle formControlName="encrypted">Encrypted</mat-slide-toggle>
+      </div>
+    </div>
+
+    <div style="display: flex;">
+      <mat-form-field appearance="outline" style="flex: 1;">
+        <mat-label>Data (Must be an Object or Array of any)</mat-label>
+        <textarea matInput placeholder="[]" formControlName="data" #json></textarea>
+      </mat-form-field>
+    </div>
+    <mat-error *ngIf="!isValidJSON(json.value)">Not Valid Data</mat-error>
+
+    <div style="display: flex;">
+      <span style="flex:1"></span>
+      <button mat-stroked-button (click)="onCreateStore()" [disabled]="!(isValid && isValidJSON(json.value))">
+        Save Store
+      </button>
+    </div>
+
+  </div>
+
+  <ng-template #LIST>
+
+    <div style="margin-top: 1rem;">
+      <mat-divider></mat-divider>
+    </div>
+{{ settings() | json }}
+  <div *ngIf="filterData(settings()) as data">
+      <ng-container *ngIf="data.length > 0; else NO_DATA">
+        <table mat-table [dataSource]="data">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef> Store </th>
+            <td mat-cell *matCellDef="let element" style="font-weight: bold; text-transform: uppercase;"> {{element.name}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef> ID </th>
+            <td mat-cell *matCellDef="let element"> {{element.id}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="encrypted">
+            <th mat-header-cell *matHeaderCellDef style="text-align: center;"> Encrypted </th>
+            <td mat-cell *matCellDef="let element" style="text-align: center;">
+              <ng-container *ngIf="element.options.encrypted; else NO">YES</ng-container>
+              <ng-template #NO><span style="color:gray">NO</span></ng-template>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="expires">
+            <th mat-header-cell *matHeaderCellDef style="text-align: center;"> Expires </th>
+            <td mat-cell *matCellDef="let element" style="text-align: center;">
+              <ng-container *ngIf="element.options.expires !== 0; else NO_DATA">
+                {{expiresIn(element.options.expires)}}
+              </ng-container>
+              <ng-template #NO_DATA>
+                ∞
+              </ng-template>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="option">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let element" style="padding-right: 0;">
+              <div style="display: flex;justify-content: flex-end;">
+                <button mat-icon-button color="warn" (click)="onDelete(element); $event.stopPropagation()">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="onSelectedRow(row)"></tr>
+        </table>
+      </ng-container>
+
+      <ng-template #NO_DATA>
+        <h3 style="margin-top: 1rem;">No Data</h3>
+      </ng-template>
+
+  <div *ngIf="storeSelected() as selectedStore" style="margin-top: 2rem;">
+        <div style="margin-bottom: 1rem;">
+          <mat-divider></mat-divider>
+        </div>
+
+  <h3>STORE: <span style="font-weight: bold;">{{ selectedStore.name | uppercase }}</span></h3>
+  <h3>SETTINGS: {{ localStorageManagerService.setting(selectedStore.name) ? (localStorageManagerService.setting(selectedStore.name)() | json) : '{}' }}</h3>
+        <div style="display: flex;">
+          <mat-form-field appearance="outline" style="flex: 1;">
+            <mat-label>Data (Must be an Object or Array of any)</mat-label>
+            <textarea matInput placeholder="[]" #json [value]="selectedStoreData()"></textarea>
+          </mat-form-field>
+        </div>
+        <mat-error *ngIf="!isValidJSON(json.value)">Not Valid Data</mat-error>
+
+        <div style="display: flex; gap: .5rem;">
+          <span style="flex:1"></span>
+          <button mat-stroked-button (click)="onCancel()">Cancel</button>
+          <button mat-stroked-button (click)="onUpdate(selectedStore, json.value)" [disabled]="!(isValidJSON(json.value))">Update</button>
+        </div>
+      </div>
+    </div>
+
+  </ng-template>
+
+  <div style="margin-top: 1rem;">
+    <mat-divider></mat-divider>
+  </div>
+
+  <div style="margin-top: 1rem;">
+    <button mat-stroked-button (click)="onReset()">Delete All Stores</button>
+  </div>
+
+</div>
+
+
+<mat-menu #menu="matMenu">
+  <div style="padding: 1rem;">
+    <p>Please note that the LocalStorage (encryption) and management of data is dependant on initializing the APP_ID</p>
+    <p>Must provide a value for <b>APP_ID</b> in AppModule->Providers</p>
+    <mat-divider></mat-divider>
+  <div style="font-size: smaller; margin-top: .5rem;">
+    <p>Example: UUID (self.crypto.randomUUID() to generate)</p>
+    <div style="background-color: whitesmoke; padding: 1rem;">
+      &#123;<br>
+        provide: APP_ID,<br>
+        useValue: "056991ac-3537-43ab-b5b9-83edf6554eff",<br>
+      &#125;
+    </div>
+  </div>
+  </div>
+</mat-menu>

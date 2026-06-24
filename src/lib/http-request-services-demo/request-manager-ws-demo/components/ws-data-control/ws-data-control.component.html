@@ -1,0 +1,94 @@
+@if ((data$ | async); as data) {
+  <div style="margin: 1rem;">
+    @if ((users$ |async); as users) {
+      <div>
+        @if (users.length > 0) {
+          <h3 style="margin: 0;">Connected Users</h3>
+        } @else {
+          <h3 style="margin: 0;">No Users</h3>
+        }
+        <mat-chip-set>
+          @for (user of users; track $index) {
+            <mat-chip
+              [class.user-chip--primary]="isUser(user, (user$ | async))"
+              [style.color]="isUser(user, (user$ | async)) ? '#fff' : null"
+              [disableRipple]="true"
+            >
+              {{ getUserLabel(user) }}
+            </mat-chip>
+          }
+        </mat-chip-set>
+      </div>
+    }
+    <div style="margin-top: 1rem; margin-bottom: 1rem;">
+      <mat-divider></mat-divider>
+    </div>
+
+    <div class="box" style="margin-bottom: 1rem;" *ngIf="(userAction$ | async) as userAction">
+      {{ userAction?.content?.user?.name }} has {{ userAction?.content?.method }}
+    </div>
+
+    <h3 style="margin: 0;">Data Actions</h3>
+    <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+      <button mat-stroked-button (click)="onGetData()">Get Data</button>
+      <div style="flex:1"></div>
+      <button mat-stroked-button color="accent" (click)="onUpdateData(data)">Update Data</button>
+      <button mat-stroked-button color="warn" (click)="onRemoveData(data)">Remove Data</button>
+      <button mat-stroked-button color="primary" (click)="onAddData()">Add Data</button>
+    </div>
+
+    <h3 style="margin: 0; margin-top: 1rem;">WebSocketMessageService Test</h3>
+
+    <p style="font-size: 0.875rem; color: #666; margin: 0;">
+      <strong>Note:</strong> "Fake SessionId" will be received and processed. "Current SessionId" will be filtered out (self-message).
+    @if (data.length > 0) {
+      <div>
+        <table mat-table [dataSource]="data" style="border: 1px solid grey;">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef> ID </th>
+            <td mat-cell *matCellDef="let element"> {{element.id}} </td>
+          </ng-container>
+          <ng-container matColumnDef="spiffe">
+            <th mat-header-cell *matHeaderCellDef> Spiffe </th>
+            <td mat-cell *matCellDef="let element"> {{element.spiffe}} </td>
+          </ng-container>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef> Name </th>
+            <td mat-cell *matCellDef="let element"> {{element.first_name}} {{element.last_name}}</td>
+          </ng-container>
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef> Email </th>
+            <td mat-cell *matCellDef="let element"> {{element.email}} </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="['id', 'spiffe', 'name', 'email']"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['id', 'spiffe', 'name', 'email'];"></tr>
+        </table>
+        <div style="border: 1px solid grey; padding: .5rem; border-top: none;">
+          <h3 style="margin: 0;">Total Records {{ data.length }}</h3>
+        </div>
+      </div>
+    } @else {
+      <div style="margin-top: 1rem; font-style: italic;">
+        No Data Available
+      </div>
+    }
+
+    <div style="margin-bottom: 1rem; margin-top: 1rem;">
+      <mat-divider></mat-divider>
+    </div>
+
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+      <button mat-flat-button color="primary" (click)="onTestDirectStateMessage(63, true)">
+        Test UPDATE (Fake Id)
+      </button>
+      <button mat-stroked-button (click)="onTestDirectStateMessage(63, false)">
+        Test UPDATE (Current Id)
+      </button>
+      <button mat-stroked-button (click)="onTestDirectStateMessage(63, false, 'custom-session-123')">
+        Test UPDATE (Custom Id)
+      </button>
+    </div>
+
+  </div>
+}
+

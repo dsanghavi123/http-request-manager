@@ -1,0 +1,11 @@
+button[mat-raised-button],
+button[mat-stroked-button] {
+  min-width: 120px;
+}
+
+mat-chip-option {
+  min-width: 120px;
+  justify-content: center;
+  border-radius: 4px !important;
+  padding: 0.25rem !important;
+}

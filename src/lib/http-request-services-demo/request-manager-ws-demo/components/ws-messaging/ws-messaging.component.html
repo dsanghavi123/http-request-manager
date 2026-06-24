@@ -1,0 +1,102 @@
+
+  @if ((data$ | async); as data) {
+  @if ((user$ | async); as user) {
+    <div style="display: flex; gap: 1rem; flex-direction: column; margin-top: 1rem;">
+
+        <!-- Channel Creation Section -->
+        <div style="padding: 1rem; background: #e3f2fd; border-radius: 4px;">
+          <strong>Create New Channel</strong>
+          <div style="display: flex; flex-direction: column; margin-top: 0.5rem;">
+            <mat-form-field appearance="outline" style="width: 100%;">
+              <mat-label>Channel Name</mat-label>
+              <input matInput [formControl]="newChannelName" placeholder="Enter channel name"
+                     (keydown.enter)="onCreateChannel()">
+            </mat-form-field>
+            <div style="display: flex; justify-content: flex-end; margin-top: -0.5rem;">
+              <button mat-raised-button color="primary" (click)="onCreateChannel()"
+                      [disabled]="newChannelName.invalid">
+                Create Channel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messaging Section - only show when subscribed to channels -->
+        @if ((subscribedChannels$ | async); as subscribedChannels) {
+          @if (subscribedChannels.length > 0) {
+            <div style="padding: 1rem; background: #fff3e0; border-radius: 4px;" [formGroup]="messages">
+              <strong>Send Message</strong>
+              <!-- Debug: Show subscribed channels count -->
+              <div style="font-size: 0.8rem; color: #666; margin-bottom: 0.5rem;">
+                Subscribed to {{ subscribedChannels.length }} channel(s): {{ subscribedChannels | json }}
+              </div>
+
+              <!-- Channel Selection with Checkboxes -->
+              <div style="margin-top: 0.5rem;">
+                <mat-form-field appearance="outline" style="width: 100%;">
+                  <mat-label>Select Channels</mat-label>
+                  <mat-select formControlName="selectedChannels" multiple>
+                    <mat-select-trigger>
+                      @if (selectedChannels.value?.length === 1) {
+                        {{ selectedChannels.value[0] }}
+                      } @else if (selectedChannels.value?.length > 1) {
+                        {{ selectedChannels.value[0] }} (+{{ selectedChannels.value.length - 1 }} {{ selectedChannels.value.length === 2 ? 'other' : 'others' }})
+                      }
+                    </mat-select-trigger>
+                    @for (channel of subscribedChannels; track channel; let i = $index) {
+                      <mat-option [value]="channel">{{ channel }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <!-- Message Input -->
+              <div style="display: flex; flex-direction: column;">
+                <mat-form-field style="width: 100%;" appearance="outline">
+                  <mat-label>Message</mat-label>
+                  <textarea
+                    matInput placeholder="Type your message..."
+                    formControlName="content"
+                    (keydown.enter)="onSendMessage(); $event.preventDefault()"
+                  ></textarea>
+                </mat-form-field>
+                <div style="display: flex; justify-content: flex-end; margin-top: -0.5rem;">
+                  <button mat-raised-button color="primary" (click)="onSendMessage()"
+                          [disabled]="messages.invalid">
+                    Send
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        }
+
+    </div>
+  }
+  }
+
+  <!-- Channel List with Subscription Controls using Chips -->
+  @if ((channels$ | async); as channels) {
+    @if ((subscribedChannels$ | async); as subscribedChannels) {
+      <div style="padding: 1rem; background: #f5f5f5; border-radius: 4px; margin-top: 1rem;">
+        <strong>Subscribe to Channel(s)</strong>
+        <div style="margin-top: 0.5rem;">
+          @if (channels.length === 0) {
+            <div style="color: #666; font-style: italic;">No channels available. Create one above.</div>
+          } @else {
+            <mat-chip-listbox
+              aria-label="Channel selection"
+              [multiple]="true">
+              @for (channel of channels; track channel; let i = $index) {
+                <mat-chip-option
+                  [selected]="isSubscribed(channel, subscribedChannels)"
+                  (selectionChange)="onChipToggle($event, channel)">
+                  {{ channel }}
+                </mat-chip-option>
+              }
+            </mat-chip-listbox>
+          }
+        </div>
+      </div>
+    }
+  }
